@@ -407,6 +407,22 @@
             </button>
         </header>
 
+        <div id="dashboard-data-status" class="hidden mb-6 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4" role="status" aria-live="polite">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div class="flex gap-3 min-w-0">
+                    <i data-lucide="triangle-alert" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
+                    <div class="min-w-0">
+                        <p id="dashboard-data-status-title" class="text-sm font-semibold text-amber-100">Revisá la conexión de datos</p>
+                        <p id="dashboard-data-status-message" class="text-xs text-amber-200/80 mt-1">Algunas fuentes no están disponibles.</p>
+                        <ul id="dashboard-data-status-details" class="text-xs text-slate-300 mt-2 space-y-1"></ul>
+                    </div>
+                </div>
+                <button id="dashboard-retry-button" type="button" onclick="fetchAllData()" class="hide-on-pdf inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500/15 border border-amber-400/30 px-3 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-500/25 disabled:opacity-60 disabled:cursor-wait shrink-0">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Reintentar conexión</span>
+                </button>
+            </div>
+        </div>
+
         <!-- VISTA RESUMEN GLOBAL -->
         <section id="view-resumen" class="fade-in">
             <div class="mb-6 px-1">
@@ -824,6 +840,10 @@
         let conectividadLoaded = false;
         let ordenesTrabajoFetchError = "";
         let ordenesTrabajoLoaded = false;
+        let dashboardSourceState = Object.create(null);
+        let dashboardRetryInProgress = false;
+        let dashboardBackgroundLoads = 0;
+        let dashboardLastRefreshAt = null;
         const mockFallback = { operativos: [], bloqueos: [], ausentismo: [], licencias: [], irabResumen: [], irabCarga: [], laboratorio: [], hsi: [], conectividad: [], ordenesTrabajo: [] };
 
         // Función SUPER Limpieza para textos problemáticos desde Google Drive
@@ -1093,8 +1113,71 @@
             const cacheBuster = url.includes('?') ? `&t=${new Date().getTime()}` : `?t=${new Date().getTime()}`;
             return fetch(url + cacheBuster, { signal: controller.signal, cache: 'no-store' })
                 .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}${response.statusText ? ' ' + response.statusText : ''}`); return response.json(); })
+                .then(payload => { if (payload && typeof payload === 'object' && !Array.isArray(payload) && payload.error) throw new Error(String(payload.error)); return payload; })
                 .finally(() => clearTimeout(id));
         };
+
+        function updateDashboardDataStatus() {
+            const host = document.getElementById('dashboard-data-status');
+            const title = document.getElementById('dashboard-data-status-title');
+            const message = document.getElementById('dashboard-data-status-message');
+            const details = document.getElementById('dashboard-data-status-details');
+            const retry = document.getElementById('dashboard-retry-button');
+            if (!host || !title || !message || !details) return;
+            const sources = Object.entries(dashboardSourceState);
+            const issues = sources.filter(([, state]) => state.error || (!state.loading && state.count === 0));
+            const pending = sources.some(([, state]) => state.loading) || dashboardRetryInProgress || dashboardBackgroundLoads > 0;
+            if (!pending && sources.length) dashboardLastRefreshAt = new Date();
+            if (!sources.length) { host.classList.add('hidden'); return; }
+            host.classList.remove('hidden');
+            const ready = sources.filter(([, state]) => !state.loading && state.count > 0 && !state.error).length;
+            const refreshed = dashboardLastRefreshAt ? dashboardLastRefreshAt.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+            host.className = issues.length
+                ? 'mb-6 rounded-xl border border-amber-500/30 bg-amber-950/30 p-4'
+                : pending
+                    ? 'mb-6 rounded-xl border border-cyan-500/25 bg-cyan-950/20 p-4'
+                    : 'mb-6 rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-4';
+            title.textContent = issues.length ? 'Revisá la conexión de datos' : pending ? 'Actualizando datos' : 'Conexión con datos activa';
+            message.textContent = issues.length
+                ? `${ready} fuentes con datos · ${issues.length} fuentes con problemas. Los valores afectados pueden quedar incompletos.`
+                : pending
+                    ? 'Consultando las hojas conectadas de Google Sheets…'
+                    : `${sources.length} fuentes revisadas · ${ready} con registros${refreshed ? ' · Actualizado ' + refreshed : ''}.`;
+            details.replaceChildren(...issues.map(([name, state]) => {
+                const item = document.createElement('li');
+                item.textContent = state.error ? `${name}: no se pudo cargar (${state.error}).` : `${name}: la hoja respondió sin filas; verificá la pestaña y el enlace de Apps Script.`;
+                return item;
+            }));
+            if (retry) {
+                retry.disabled = dashboardRetryInProgress || dashboardBackgroundLoads > 0;
+                const label = retry.querySelector('span');
+                if (label) label.textContent = issues.length ? 'Reintentar conexión' : 'Actualizar datos';
+            }
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function setDashboardSourceCount(name, count, error = '') {
+            const current = dashboardSourceState[name] || { loading: false, error: '' };
+            dashboardSourceState[name] = { ...current, loading: false, count: Number(count) || 0, error: error || current.error || '' };
+            updateDashboardDataStatus();
+        }
+
+        async function fetchDashboardSource(name, url, fallback, onError) {
+            dashboardSourceState[name] = { loading: true, count: null, error: '' };
+            updateDashboardDataStatus();
+            try {
+                const payload = await fetchWithTimeout(url);
+                dashboardSourceState[name] = { loading: false, count: null, error: '' };
+                return payload;
+            } catch (error) {
+                const detail = error?.name === 'AbortError' || error?.name === 'TimeoutError'
+                    ? 'tiempo de espera agotado'
+                    : (error?.message || 'error de conexión; comprobá internet y el acceso publicado');
+                dashboardSourceState[name] = { loading: false, count: 0, error: detail };
+                if (onError) onError(error);
+                return fallback;
+            }
+        }
 
         async function connectSystemsSheet(){
             const input=document.getElementById('sistemas-sheet-url'),status=document.getElementById('sistemas-sheet-status'),button=document.getElementById('sistemas-connect-button'),result=document.getElementById('sistemas-sheet-result'),tableHost=document.getElementById('sistemas-sheet-table');
@@ -1121,20 +1204,34 @@
         }
 
         async function fetchAllData() {
+            if (dashboardRetryInProgress) return;
+            dashboardRetryInProgress = true;
+            dashboardSourceState = Object.create(null);
+            licenciasFetchError = ''; hsiFetchError = ''; capacitacionesHsiFetchError = '';
+            conectividadFetchError = ''; ordenesTrabajoFetchError = '';
+            const retryButton = document.getElementById('dashboard-retry-button');
+            const loader = document.getElementById('loader');
+            const initialLoad = !loader || !loader.classList.contains('hidden');
+            const viewBeforeRetry = activeTab || 'resumen';
+            if (retryButton) retryButton.disabled = true;
+            if (loader && loader.classList.contains('hidden')) { loader.classList.remove('hidden'); loader.style.opacity = '1'; }
             try {
                 // Las fuentes opcionales de órdenes y Conectividad cargan en segundo plano y no bloquean el arranque.
+                dashboardBackgroundLoads = 2;
+                dashboardSourceState['Órdenes de trabajo · HSI'] = { loading: true, count: null, error: '' };
+                dashboardSourceState['Conectividad'] = { loading: true, count: null, error: '' };
                 loadOrdenesTrabajo();
                 loadConectividadSource();
                 const [resO, resB, resA, resLic, resI_Resumen, resI_Carga, resL, resH, resCapacitaciones] = await Promise.all([
-                    fetchWithTimeout(URL_OPERATIVOS).catch(() => mockFallback.operativos),
-                    fetchWithTimeout(URL_BLOQUEOS).catch(() => mockFallback.bloqueos),
-                    fetchWithTimeout(URL_AUSENTISMO).catch(() => mockFallback.ausentismo),
-                    fetchWithTimeout(URL_LICENCIAS).catch(err => { licenciasFetchError = err?.message || 'No se pudo conectar con la hoja de Licencias'; return mockFallback.licencias; }),
-                    fetchWithTimeout(URL_IRAB_RESUMEN).catch(() => mockFallback.irabResumen),
-                    fetchWithTimeout(URL_IRAB_CARGA).catch(() => mockFallback.irabCarga),
-                    fetchWithTimeout(URL_LABORATORIO).catch(() => mockFallback.laboratorio),
-                    fetchWithTimeout(URL_HSI).catch(err => { hsiFetchError = err?.message || 'No se pudo conectar con el exec de GENERAL'; return mockFallback.hsi; }),
-                    fetchWithTimeout(URL_CAPACITACIONES_HSI).catch(err => { capacitacionesHsiFetchError = err?.message || 'No se pudo conectar con la hoja CAPACITACIONES'; return []; })
+                    fetchDashboardSource('Operativos', URL_OPERATIVOS, mockFallback.operativos),
+                    fetchDashboardSource('Bloqueos', URL_BLOQUEOS, mockFallback.bloqueos),
+                    fetchDashboardSource('Ausentismo', URL_AUSENTISMO, mockFallback.ausentismo),
+                    fetchDashboardSource('Licencias', URL_LICENCIAS, mockFallback.licencias, err => { licenciasFetchError = err?.message || 'No se pudo conectar con la hoja de Licencias'; }),
+                    fetchDashboardSource('IRAB · Resumen', URL_IRAB_RESUMEN, mockFallback.irabResumen),
+                    fetchDashboardSource('IRAB · Carga', URL_IRAB_CARGA, mockFallback.irabCarga),
+                    fetchDashboardSource('Laboratorio móvil', URL_LABORATORIO, mockFallback.laboratorio),
+                    fetchDashboardSource('HSI · GENERAL', URL_HSI, mockFallback.hsi, err => { hsiFetchError = err?.message || 'No se pudo conectar con el exec de GENERAL'; }),
+                    fetchDashboardSource('Capacitaciones HSI', URL_CAPACITACIONES_HSI, [], err => { capacitacionesHsiFetchError = err?.message || 'No se pudo conectar con la hoja CAPACITACIONES'; })
                 ]);
                 const mainAusentismoSheets=['PERSONAL ADM CHOFERES AUSENTES','PROMOTORES AUSENTES','PERSONAL MEDICINA'];
                 ausentismoSourceWarnings=Array.isArray(resA?.faltantes)?resA.faltantes.filter(name=>mainAusentismoSheets.includes(cleanStr(name))):[];
@@ -1170,17 +1267,32 @@
                 if(resCapacitaciones&&typeof resCapacitaciones==='object'&&!Array.isArray(resCapacitaciones)&&resCapacitaciones.error)capacitacionesHsiFetchError=String(resCapacitaciones.error);
                 capacitacionesHsiData=flattenData(resCapacitaciones).map(row=>{let c={};for(let k in row)if(k)c[k.trim().toUpperCase()]=row[k];return c;});
 
-                const loader = document.getElementById('loader');
-                loader.style.opacity = '0';
-                setTimeout(() => { loader.classList.add('hidden'); switchView('resumen'); }, 500);
+                setDashboardSourceCount('Operativos', operativosData.length);
+                setDashboardSourceCount('Bloqueos', bloqueosData.length);
+                setDashboardSourceCount('Ausentismo', ausentismoData.length);
+                setDashboardSourceCount('Licencias', rawLicencias.length);
+                setDashboardSourceCount('IRAB · Resumen', irabData.length);
+                setDashboardSourceCount('IRAB · Carga', irabCargaData.length);
+                setDashboardSourceCount('Laboratorio móvil', laboratorioData.length);
+                setDashboardSourceCount('HSI · GENERAL', hsiData.length);
+                setDashboardSourceCount('Capacitaciones HSI', capacitacionesHsiData.length);
+
+                if (loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => { loader.classList.add('hidden'); switchView(initialLoad ? 'resumen' : viewBeforeRetry); }, 500);
+                }
 
                 initOperativosFilters(); initResumenYearFilters(); initComparacionAnual(); initBloqueosFilters(); initAusentismoFilters(); initLicenciasFilters(); initIrabFilters(); initLaboratorioFilters(); initHsiFilters(); initConectividadFilters(); initOrdenesTrabajoFilters();
                 processResumenData(); // Arrancamos en Resumen
                 renderCapsAdenda();
             } catch (e) {
                 console.error(e);
-                document.getElementById('loader').innerHTML = `<i data-lucide="alert-triangle" class="w-16 h-16 text-rose-500 mb-4 drop-shadow-md"></i><p class="text-rose-400 font-bold tracking-wide">Error de Servidor</p><p class="text-xs text-slate-400 mt-2">No se pudo cargar la base de datos municipal. Recargue la página.</p>`;
-                if(window.lucide) window.lucide.createIcons();
+                dashboardSourceState['Inicio del dashboard'] = { loading: false, count: 0, error: e?.message || 'ocurrió un error al preparar las vistas' };
+                if (loader) { loader.style.opacity = '0'; setTimeout(() => loader.classList.add('hidden'), 250); }
+                updateDashboardDataStatus();
+            } finally {
+                dashboardRetryInProgress = false;
+                updateDashboardDataStatus();
             }
         }
 
@@ -1224,7 +1336,11 @@
                 if(rows.length&&Array.isArray(rows[0])){const headers=rows[0].map(v=>String(v??'').trim());rows=rows.slice(1).map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]??''])));}
                 ordenesTrabajoData=rows.map(row=>{const c={};for(const k in row)if(k)c[k.trim().toUpperCase()]=row[k];return c;});
             }catch(err){ordenesTrabajoFetchError=err?.message||'No se pudo conectar con la planilla de órdenes';ordenesTrabajoData=[];}
-            ordenesTrabajoLoaded=true;initOrdenesTrabajoFilters();processOrdenesTrabajo();renderReporteAutoridades();
+            ordenesTrabajoLoaded=true;
+            try{initOrdenesTrabajoFilters();processOrdenesTrabajo();renderReporteAutoridades();}
+            catch(err){ordenesTrabajoFetchError=err?.message||'No se pudo preparar el módulo de órdenes';console.error('Órdenes de trabajo:',err);}
+            setDashboardSourceCount('Órdenes de trabajo · HSI', ordenesTrabajoData.length, ordenesTrabajoFetchError);
+            dashboardBackgroundLoads=Math.max(0,dashboardBackgroundLoads-1);updateDashboardDataStatus();
         }
         function processResumenData() {
             let totalOp = operativosData.length;
@@ -1853,7 +1969,11 @@
             conectividadLoaded=false;conectividadFetchError='';updateConectividadSourceStatus();
             try{const payload=await fetchWithTimeout(URL_CONECTIVIDAD,30000);if(payload&&typeof payload==='object'&&payload.error)throw new Error(String(payload.error));const rows=Array.isArray(payload)?payload:(Array.isArray(payload?.data)?payload.data:(payload&&typeof payload==='object'?Object.values(payload).flat().filter(x=>x&&typeof x==='object'):[]));conectividadData=rows.map(row=>{const normalized={};for(const key in row)if(key)normalized[key.trim().toUpperCase()]=row[key];return normalized;});}
             catch(error){conectividadFetchError=error?.message||'No se pudo conectar con la hoja de Conectividad';conectividadData=[];}
-            conectividadLoaded=true;initConectividadFilters();updateConectividadSourceStatus();if(activeTab==='conectividad'&&conectividadData.length)processConectividadData();renderCapsAdenda();
+            conectividadLoaded=true;
+            try{initConectividadFilters();updateConectividadSourceStatus();if(activeTab==='conectividad'&&conectividadData.length)processConectividadData();renderCapsAdenda();}
+            catch(error){conectividadFetchError=error?.message||'No se pudo preparar el módulo de Conectividad';console.error('Conectividad:',error);updateConectividadSourceStatus();}
+            setDashboardSourceCount('Conectividad', conectividadData.length, conectividadFetchError);
+            dashboardBackgroundLoads=Math.max(0,dashboardBackgroundLoads-1);updateDashboardDataStatus();
         }
         function initConectividadFilters(){
             const specs=[['area',r=>conValue(r,'AREA')||conValue(r,'ÁREA')||'SIN ÁREA'],['caps',r=>conValue(r,'CAPS')||'SIN CAPS'],['tipo',r=>conRoomType(r)],['consultorio',r=>conDisplayPlace(r)]];
