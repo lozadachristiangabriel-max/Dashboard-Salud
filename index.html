@@ -177,10 +177,10 @@
         .pdf-export-mode #reporte-impresion table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
         .pdf-export-mode #reporte-impresion th, .pdf-export-mode #reporte-impresion td { overflow-wrap: anywhere !important; }
         .pdf-period-hidden { display: none !important; }
-        .pdf-export-mode main.management-pdf-export-host { position: absolute !important; left: 0 !important; top: 0 !important; width: 1040px !important; max-width: 1040px !important; margin: 0 !important; margin-left: 0 !important; padding: 0 !important; overflow: visible !important; background: #FFFFFF !important; box-sizing: border-box !important; z-index: -1 !important; }
-        .pdf-export-mode #view-informe-gestion { display: block !important; width: 100% !important; max-width: 1040px !important; margin: 0 auto !important; padding: 0 !important; box-sizing: border-box !important; overflow: visible !important; }
+        .pdf-export-mode main.management-pdf-export-host { position: absolute !important; left: 0 !important; top: 0 !important; width: 1240px !important; max-width: 1240px !important; margin: 0 !important; margin-left: 0 !important; padding: 0 !important; overflow: visible !important; background: #FFFFFF !important; box-sizing: border-box !important; z-index: -1 !important; }
+        .pdf-export-mode #view-informe-gestion { display: block !important; width: 100% !important; max-width: 1240px !important; margin: 0 auto !important; padding: 0 !important; box-sizing: border-box !important; overflow: visible !important; }
         .pdf-export-mode #view-informe-gestion .glass-card { break-inside: auto !important; page-break-inside: auto !important; overflow: visible !important; }
-        .pdf-export-mode #view-informe-gestion [data-report-period], .pdf-export-mode #view-informe-gestion [data-report-section] { max-width: 100% !important; box-sizing: border-box !important; }
+        .pdf-export-mode #view-informe-gestion [data-report-period], .pdf-export-mode #view-informe-gestion [data-report-section] { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; }
         .pdf-export-mode #view-informe-gestion .management-overview-kpi, .pdf-export-mode #view-informe-gestion .management-training-card, .pdf-export-mode #view-informe-gestion .management-period-kpi { break-inside: avoid !important; page-break-inside: avoid !important; }
         .pdf-export-mode #view-informe-gestion h2 { font-size: 22px !important; line-height: 1.2 !important; }
         .pdf-export-mode #view-informe-gestion h3 { font-size: 14px !important; }
@@ -193,6 +193,40 @@
         .pdf-export-mode #view-informe-gestion .management-period-kpi-value { font-size: 20px !important; }
         .pdf-export-mode #view-informe-gestion .management-training-value { font-size: 20px !important; }
         .pdf-export-mode #view-informe-gestion .management-overview-value { font-size: 22px !important; }
+        .pdf-export-mode #view-informe-gestion [data-report-section] { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .pdf-export-mode #view-informe-gestion * { min-width: 0 !important; box-sizing: border-box !important; }
+        .pdf-export-mode #view-informe-gestion h3, .pdf-export-mode #view-informe-gestion h4, .pdf-export-mode #view-informe-gestion p, .pdf-export-mode #view-informe-gestion span, .pdf-export-mode #view-informe-gestion strong { overflow-wrap: anywhere !important; }
+        .pdf-export-mode #view-informe-gestion .flex.items-start.justify-between { flex-wrap: wrap !important; }
+        .pdf-export-mode #view-informe-gestion [class*="bg-slate-900"], .pdf-export-mode #view-informe-gestion [class*="bg-slate-800"], .pdf-export-mode #view-informe-gestion [class*="bg-slate-700"] { background-color: #F3F7F6 !important; }
+        .pdf-export-mode #view-informe-gestion .text-emerald-300, .pdf-export-mode #view-informe-gestion .text-emerald-400 { color: #047857 !important; }
+        .pdf-export-mode #view-informe-gestion .text-teal-300, .pdf-export-mode #view-informe-gestion .text-teal-400 { color: #0F766E !important; }
+        .pdf-export-mode #view-informe-gestion .text-cyan-300, .pdf-export-mode #view-informe-gestion .text-cyan-400 { color: #0E7490 !important; }
+        .pdf-export-mode #view-informe-gestion .text-sky-300, .pdf-export-mode #view-informe-gestion .text-sky-400 { color: #0369A1 !important; }
+        .pdf-export-mode #view-informe-gestion .text-blue-300, .pdf-export-mode #view-informe-gestion .text-blue-400 { color: #1D4ED8 !important; }
+        .pdf-export-mode #view-informe-gestion .text-indigo-300, .pdf-export-mode #view-informe-gestion .text-indigo-400 { color: #4338CA !important; }
+        .pdf-export-mode #view-informe-gestion .text-purple-300, .pdf-export-mode #view-informe-gestion .text-purple-400 { color: #7E22CE !important; }
+        .pdf-export-mode #view-informe-gestion .text-amber-300, .pdf-export-mode #view-informe-gestion .text-amber-400 { color: #92400E !important; }
+        .pdf-export-mode #view-informe-gestion .text-orange-300, .pdf-export-mode #view-informe-gestion .text-orange-400 { color: #C2410C !important; }
+        .pdf-export-mode #view-informe-gestion .text-rose-300, .pdf-export-mode #view-informe-gestion .text-rose-400 { color: #BE123C !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period] .management-irab-year-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="first"] .management-irab-year-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="second"] .management-irab-year-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="both"] .management-irab-year-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+        .pdf-export-mode #view-informe-gestion #management-irab-section { display: flex !important; flex-direction: column !important; }
+        .pdf-export-mode #view-informe-gestion #management-irab-section .management-irab-year-grid { order: 1; }
+        .pdf-export-mode #view-informe-gestion #management-irab-section .management-irab-summary-grid { order: 2; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="first"] .management-irab-summary-grid,
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="second"] .management-irab-summary-grid { grid-template-columns: minmax(0, 1fr) !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="both"] .management-irab-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        .pdf-export-mode #view-informe-gestion #management-irab-section .management-irab-year-grid > *,
+        .pdf-export-mode #view-informe-gestion #management-irab-section .management-irab-summary-grid > * { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="both"] [data-report-section] { break-inside: auto !important; page-break-inside: auto !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="both"] [data-report-section] > :first-child { break-inside: avoid !important; page-break-inside: avoid !important; break-after: avoid !important; page-break-after: avoid !important; }
+        .pdf-export-mode #view-informe-gestion #management-operatives-summary { display: block !important; }
+        .pdf-export-mode #view-informe-gestion #management-operatives-summary .management-operatives-period { break-inside: auto !important; page-break-inside: auto !important; }
+        .pdf-export-mode #view-informe-gestion[data-pdf-export-period="both"] [data-report-section] article:not(.glass-card) { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .pdf-export-mode #view-informe-gestion #management-operatives-summary article:not(.glass-card) { break-inside: avoid !important; page-break-inside: avoid !important; }
+        .pdf-export-mode #view-informe-gestion #management-additional-programs article:not(.glass-card) { break-inside: avoid !important; page-break-inside: avoid !important; }
         @media print {
             @page { size: A4 landscape; margin: 8mm; }
             body.printing-con-plan > :not(#print-plan-con) { display: none !important; }
@@ -606,7 +640,7 @@
             </section>
 
         <section id="view-informe-gestion" class="hidden fade-in">
-            <div class="glass-card p-5 md:p-7 mb-6 border-t-4 border-yellow-400">
+            <div id="management-report-header" class="glass-card p-5 md:p-7 mb-6 border-t-4 border-yellow-400">
                 <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                     <div><p class="text-xs uppercase tracking-[.18em] font-bold text-emerald-300">Municipalidad de Florencio Varela · Informe de trabajo</p><h2 id="management-report-title" class="text-2xl md:text-3xl font-extrabold text-white mt-2">Informe de gestión municipal</h2><p class="text-slate-300 text-sm mt-2">Para el Intendente Municipal, Dr. Andrés Watson. Resumen de resultados y programas de salud municipal.</p><p id="management-report-date" class="text-xs text-slate-500 mt-2"></p></div>
                     <div class="hide-on-pdf flex flex-wrap gap-2 shrink-0">
@@ -616,7 +650,7 @@
                     </div>
                 </div>
             </div>
-            <div class="mb-6" data-report-period="second" data-report-section>
+            <div id="management-second-period-summary" class="mb-6" data-report-period="second" data-report-section>
                 <article class="glass-card p-5 md:p-6 border-l-4 border-teal-400">
                     <div class="flex items-start justify-between gap-3 mb-4"><div><p class="text-xs uppercase tracking-widest font-bold text-teal-200">Segundo mandato</p><h3 class="text-xl font-extrabold text-white mt-1">2023–2027</h3></div><span class="text-xs uppercase font-bold tracking-wide rounded-full px-3 py-1 bg-teal-500/15 text-teal-100">En curso</span></div>
                     <div id="management-period-2-kpis" class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite"></div>
@@ -624,7 +658,7 @@
             </div>
             <section class="glass-card p-5 md:p-6 mb-6 border-t-2 border-cyan-400" data-report-period="second" data-report-section>
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
-                    <div><div class="flex items-center gap-2"><i data-lucide="heart-pulse" class="w-5 h-5 text-cyan-300"></i><h3 class="text-base font-bold text-white">Indicadores de Historia de Salud Integrada (HSI)</h3></div><p class="text-xs text-slate-400 mt-2">Personas empadronadas, consultas y capacidad de atención.</p></div>
+                    <div><div class="flex items-center gap-2"><i data-lucide="heart-pulse" class="w-5 h-5 text-cyan-300"></i><h3 id="management-hsi-title" class="text-base font-bold text-white">Indicadores de Historia de Salud Integrada (HSI)</h3></div><p class="text-xs text-slate-400 mt-2">Personas empadronadas, consultas y capacidad de atención.</p></div>
                     <span class="text-xs uppercase tracking-wider font-bold rounded-full px-3 py-1 bg-cyan-500/10 text-cyan-200 shrink-0">HSI</span>
                 </div>
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
@@ -663,17 +697,17 @@
                 </div>
                 <div id="management-hsi-training-kpis" class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3" aria-live="polite"></div>
             </section>
-            <section class="glass-card p-5 md:p-6 mb-6 border-t-2 border-teal-400" data-report-section>
+            <section id="management-irab-section" class="glass-card p-5 md:p-6 mb-6 border-t-2 border-teal-400" data-report-section>
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
-                    <div><div class="flex items-center gap-2"><i data-lucide="baby" class="w-5 h-5 text-teal-300"></i><h3 class="text-base font-bold text-white">Primera Noche · IRAB</h3></div><p class="text-xs text-slate-400 mt-2">Niños visitados por año, 2019–2026.</p></div>
+                    <div><div class="flex items-center gap-2"><i data-lucide="baby" class="w-5 h-5 text-teal-300"></i><h3 id="management-irab-title" class="text-base font-bold text-white">Primera Noche · IRAB</h3></div><p class="text-xs text-slate-400 mt-2">Niños visitados por año, 2019–2026.</p></div>
                     <span class="text-xs uppercase tracking-wider font-bold rounded-full px-3 py-1 bg-teal-500/10 text-teal-100 shrink-0">Visitas domiciliarias</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+                <div class="management-irab-summary-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
                     <article data-report-period="first" class="rounded-xl border border-sky-400/40 bg-sky-500/10 p-4"><span class="text-xs uppercase tracking-wider font-bold text-sky-100">Años 2019–2023</span><strong class="block text-2xl font-extrabold text-white mt-2">2.192</strong><span class="block text-xs text-slate-300 mt-1">niños visitados · total anual informado</span></article>
                     <article data-report-period="second" class="rounded-xl border border-teal-400/40 bg-teal-500/10 p-4"><span class="text-xs uppercase tracking-wider font-bold text-teal-100">Años 2024–2026</span><strong class="block text-2xl font-extrabold text-white mt-2">1.004</strong><span class="block text-xs text-slate-300 mt-1">niños visitados · datos informados</span></article>
                     <article data-report-period="both" class="rounded-xl border border-slate-700 bg-slate-900/45 p-4 sm:col-span-2 xl:col-span-2"><span class="text-xs uppercase tracking-wider font-bold text-slate-400">Total informado · 2019–2026</span><strong class="block text-2xl font-extrabold text-white mt-2">3.196</strong><span class="block text-xs text-slate-300 mt-1">Suma de los valores anuales compartidos.</span></article>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
+                <div class="management-irab-year-grid grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
                     <div data-report-period="first" class="rounded-lg border border-slate-700 bg-slate-900/45 p-3"><span class="block text-xs text-slate-400">2019</span><strong class="text-xl text-white">564</strong></div>
                     <div data-report-period="first" class="rounded-lg border border-amber-400/40 bg-amber-500/10 p-3"><span class="block text-xs text-amber-200">2020 · pandemia</span><strong class="text-xl text-white">80</strong></div>
                     <div data-report-period="first" class="rounded-lg border border-slate-700 bg-slate-900/45 p-3"><span class="block text-xs text-slate-400">2021</span><strong class="text-xl text-white">685</strong></div>
@@ -686,7 +720,7 @@
             </section>
             <section class="glass-card p-5 md:p-6 mb-6 border-t-2 border-teal-400" data-report-period="second" data-report-section>
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
-                    <div><div class="flex items-center gap-2"><i data-lucide="glasses" class="w-5 h-5 text-teal-300"></i><h3 class="text-base font-bold text-white">Ver para Aprender</h3></div><p class="text-xs text-slate-400 mt-2">Resultados anuales informados para 2024 y 2025 · segundo mandato.</p></div>
+                    <div><div class="flex items-center gap-2"><i data-lucide="glasses" class="w-5 h-5 text-teal-300"></i><h3 id="management-visual-2024-title" class="text-base font-bold text-white">Ver para Aprender</h3></div><p class="text-xs text-slate-400 mt-2">Resultados anuales informados para 2024 y 2025 · segundo mandato.</p></div>
                     <span class="text-xs uppercase tracking-wider font-bold rounded-full px-3 py-1 bg-teal-500/10 text-teal-200 shrink-0">2024–2025</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -698,7 +732,7 @@
             </section>
             <section class="glass-card p-5 md:p-6 mb-6 border-t-2 border-cyan-400" data-report-period="second" data-report-section>
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
-                    <div><div class="flex items-center gap-2"><i data-lucide="eye" class="w-5 h-5 text-cyan-300"></i><h3 class="text-base font-bold text-white">Ver para seguir aprendiendo</h3></div><p class="text-xs text-slate-400 mt-2">Salud visual para personas adultas · 4 jornadas realizadas en 2026.</p></div>
+                    <div><div class="flex items-center gap-2"><i data-lucide="eye" class="w-5 h-5 text-cyan-300"></i><h3 id="management-visual-2026-title" class="text-base font-bold text-white">Ver para seguir aprendiendo</h3></div><p class="text-xs text-slate-400 mt-2">Salud visual para personas adultas · 4 jornadas realizadas en 2026.</p></div>
                     <span class="text-xs uppercase tracking-wider font-bold rounded-full px-3 py-1 bg-cyan-500/10 text-cyan-100 shrink-0">2026</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -709,11 +743,11 @@
                 </div>
             </section>
             <section class="glass-card p-5 md:p-6 mb-6 border-t-2 border-amber-400" data-report-section>
-                <div class="mb-4"><h3 class="text-base font-bold text-white">Laboratorio Móvil y bloqueos por mandato</h3><p class="text-xs text-slate-400 mt-1">Resultados organizados por período de gestión.</p></div>
+                <div class="mb-4"><h3 id="management-programs-title" class="text-base font-bold text-white">Laboratorio Móvil y bloqueos por mandato</h3><p class="text-xs text-slate-400 mt-1">Resultados organizados por período de gestión.</p></div>
                 <div id="management-additional-programs" class="space-y-4" aria-live="polite"><p class="text-sm text-slate-400">Cargando Laboratorio Móvil y bloqueos…</p></div>
             </section>
             <section class="glass-card p-5 md:p-6 mb-6" data-report-section>
-                <div class="mb-4"><h3 class="text-base font-bold text-white">Resumen de operativos por mandato</h3><p class="text-xs leading-relaxed text-slate-400 mt-1">Operativos realizados por período y tipo. El primer período incluyó 2020, durante la pandemia de COVID-19.</p></div>
+                <div class="mb-4"><h3 id="management-operatives-title" class="text-base font-bold text-white">Resumen de operativos por mandato</h3><p class="text-xs leading-relaxed text-slate-400 mt-1">Operativos realizados por período y tipo. El primer período incluyó 2020, durante la pandemia de COVID-19.</p></div>
                 <div id="management-operatives-summary" class="space-y-4" aria-live="polite"><p class="text-sm text-slate-400">Cargando los datos de Operativos…</p></div>
             </section>
         </section>
@@ -1716,19 +1750,18 @@
             if(operativosFetchError){host.innerHTML='<p class="text-sm text-amber-700">No se pudieron cargar los datos de Operativos.</p>';return;}
             if(!operativosData.length){host.innerHTML='<p class="text-sm text-slate-500">No hay resultados de Operativos para mostrar.</p>';return;}
             const {totals,metrics}=managementOperativeSummary(),fmt=value=>Number(value||0).toLocaleString('es-AR',{maximumFractionDigits:1}),periods=[['first','Primer mandato','2019–2023','border-sky-400','text-sky-100'],['second','Segundo mandato','2023–2027','border-teal-400','text-teal-100']];
-            const panels=periods.filter(([key])=>totals[key].operatives>0).map(([key,title,years,border,badge])=>{
+            const renderTotals=([key,title,years,border,badge])=>{
                 const specs=[{key:'operatives',label:'Operativos realizados',icon:'map-pin',tone:'text-white'},...metrics];
                 const cards=specs.map(item=>({item,value:totals[key][item.key]})).filter(card=>card.value>0).map(({item,value})=>'<article class="flex min-h-24 items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-900/55 p-4"><div class="min-w-0"><span class="block text-xs md:text-sm font-semibold leading-snug text-slate-200">'+item.label+'</span><strong class="mt-2 block text-2xl font-extrabold '+item.tone+'">'+fmt(value)+'</strong></div><i data-lucide="'+item.icon+'" class="h-5 w-5 shrink-0 '+item.tone+'"></i></article>').join('');
                 return '<article data-report-period="'+key+'" class="glass-card border-l-4 '+border+' p-5 md:p-6"><div class="mb-4"><p class="text-xs font-bold uppercase tracking-wider '+badge+'">'+title+'</p><h4 class="mt-1 text-xl font-extrabold text-white">'+years+'</h4></div><div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">'+cards+'</div></article>';
-            }).join('');
+            };
             const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-            const typePanels=periods.filter(([key])=>totals[key].operatives>0).map(([key,title,years,border,badge])=>{
-                const entries=Object.entries(totals[key].types).filter(([,count])=>count>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));
+            const renderTypes=([key,title,years,border,badge])=>{
+                const entries=Object.entries(totals[key].types).filter(([,count])=>count>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));if(!entries.length)return '';
                 const items=entries.map(([name,count])=>'<div class="flex min-h-14 items-center justify-between gap-4 rounded-lg border border-slate-700/80 bg-slate-900/45 px-4 py-3"><span class="text-sm leading-snug text-slate-200">'+escapeHtml(name)+'</span><strong class="shrink-0 text-lg font-bold text-white">'+fmt(count)+'</strong></div>').join('');
                 return '<article data-report-period="'+key+'" class="glass-card border-l-4 '+border+' p-5 md:p-6"><div class="mb-4"><p class="text-xs font-bold uppercase tracking-wider '+badge+'">'+title+' · '+years+'</p><h4 class="mt-1 text-base font-semibold text-white">Operativos por tipo</h4></div><div class="grid grid-cols-1 gap-2 sm:grid-cols-2">'+items+'</div></article>';
-            }).join('');
-            const typeGrid=typePanels?'<div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">'+typePanels+'</div>':'';
-            host.innerHTML=panels+typeGrid;if(window.lucide)window.lucide.createIcons();
+            };
+            host.innerHTML=periods.filter(([key])=>totals[key].operatives>0).map(period=>'<div class="management-operatives-period space-y-4" data-report-period="'+period[0]+'">'+renderTotals(period)+renderTypes(period)+'</div>').join('');if(window.lucide)window.lucide.createIcons();
         }
         function managementProgramPeriodSummary(rows,metrics){
             const blank=()=>({records:0,...Object.fromEntries(metrics.map(metric=>[metric.key,0]))}),totals={first:blank(),second:blank(),transition:blank()},unknownRows=0;
@@ -1797,14 +1830,14 @@
         async function exportManagementReportPDF(period='both'){
             const report=document.getElementById('view-informe-gestion');if(!report)return;
             if(typeof html2pdf!=='function'){window.alert('No se pudo cargar el generador de PDF. Revisá la conexión e intentá de nuevo.');return;}
-            const validPeriod=['first','second','both'].includes(period)?period:'both',title=document.getElementById('management-report-title'),oldTitle=title?.textContent||'Informe de gestión municipal',wasHidden=report.classList.contains('hidden'),body=document.body,hadPdfMode=body.classList.contains('pdf-export-mode'),originalParent=report.parentNode,originalNextSibling=report.nextSibling,exportHost=document.createElement('main');
+            const validPeriod=['first','second','both'].includes(period)?period:'both',title=document.getElementById('management-report-title'),oldTitle=title?.textContent||'Informe de gestión municipal',wasHidden=report.classList.contains('hidden'),body=document.body,hadPdfMode=body.classList.contains('pdf-export-mode'),originalPdfExportPeriod=report.dataset.pdfExportPeriod,originalParent=report.parentNode,originalNextSibling=report.nextSibling,exportHost=document.createElement('main');
             const titles={first:'Primer mandato · 2019–2023',second:'Segundo mandato · 2023–2027',both:'Ambos períodos · 2019–2027'},fileNames={first:'Informe_Gestion_Primer_Mandato_2019-2023.pdf',second:'Informe_Gestion_Segundo_Mandato_2023-2027.pdf',both:'Informe_Gestion_Ambos_Periodos.pdf'};
-            const periodNodes=[...report.querySelectorAll('[data-report-period]')],hiddenByExport=[];
-            const options={margin:[0.34,0.34,0.38,0.34],filename:fileNames[validPeriod],image:{type:'jpeg',quality:0.98},html2canvas:{scale:1.3,useCORS:true,backgroundColor:'#FFFFFF',windowWidth:1400,scrollX:0,scrollY:0},jsPDF:{unit:'in',format:'a4',orientation:'landscape',compressPDF:true},pagebreak:{mode:['css','legacy'],avoid:['.management-overview-kpi','.management-training-card','.management-period-kpi']}};
+            const periodNodes=[...report.querySelectorAll('[data-report-period]')],hiddenByExport=[],originalReportOrder=[...report.children];
+            const avoidPageBreakSelectors=['.management-overview-kpi','.management-training-card','.management-period-kpi','.management-irab-year-grid > *','.management-irab-summary-grid > *','#management-operatives-summary article:not(.glass-card)','#management-additional-programs article:not(.glass-card)','[data-report-section] article:not(.glass-card)'];if(validPeriod!=='both')avoidPageBreakSelectors.push('[data-report-section]');const options={margin:[0.30,0.30,0.30,0.30],filename:fileNames[validPeriod],image:{type:'png'},html2canvas:{scale:2,useCORS:true,backgroundColor:'#FFFFFF',windowWidth:1280,scrollX:0,scrollY:0},jsPDF:{unit:'in',format:'legal',orientation:'landscape',compressPDF:true},pagebreak:{mode:['css','legacy'],avoid:avoidPageBreakSelectors}};
             try{
-                exportHost.className='management-pdf-export-host';body.classList.add('pdf-export-mode');
+                exportHost.className='management-pdf-export-host';exportHost.dataset.reportPeriod=validPeriod;report.dataset.pdfExportPeriod=validPeriod;body.classList.add('pdf-export-mode');
                 report.classList.remove('hidden');if(title)title.textContent=oldTitle+' · '+titles[validPeriod];
-                periodNodes.forEach(node=>{const nodePeriod=node.dataset.reportPeriod,keep=validPeriod==='both'||nodePeriod===validPeriod;if(!keep){node.classList.add('pdf-period-hidden');hiddenByExport.push(node);}});
+                periodNodes.forEach(node=>{const nodePeriod=node.dataset.reportPeriod,keep=validPeriod==='both'||nodePeriod===validPeriod;if(!keep){node.classList.add('pdf-period-hidden');hiddenByExport.push(node);}});if(validPeriod==='both'){const orderedNodes=[report.querySelector('#management-report-header'),report.querySelector('#management-irab-title')?.closest('[data-report-section]'),report.querySelector('#management-programs-title')?.closest('[data-report-section]'),report.querySelector('#management-operatives-title')?.closest('[data-report-section]'),Array.from(report.children).find(node=>node.id==='management-second-period-summary'),report.querySelector('#management-hsi-title')?.closest('[data-report-section]'),report.querySelector('#management-visual-2024-title')?.closest('[data-report-section]'),report.querySelector('#management-visual-2026-title')?.closest('[data-report-section]')].filter(Boolean);const uniqueOrderedNodes=[...new Set(orderedNodes)],orderedSet=new Set(uniqueOrderedNodes);[...uniqueOrderedNodes,...originalReportOrder.filter(node=>!orderedSet.has(node))].forEach(node=>report.appendChild(node));}
                 report.querySelectorAll('[data-report-section]').forEach(section=>{
                     if(section.classList.contains('pdf-period-hidden'))return;
                     const scopedPeriods=[...section.querySelectorAll('[data-report-period]')];
@@ -1817,7 +1850,7 @@
             }catch(error){console.error('No se pudo generar el informe de gestión:',error);window.alert('No se pudo generar el PDF. Volvé a intentarlo.');}
             finally{
                 hiddenByExport.forEach(node=>node.classList.remove('pdf-period-hidden'));
-                if(title)title.textContent=oldTitle;
+                if(title)title.textContent=oldTitle;originalReportOrder.forEach(node=>report.appendChild(node));if(originalPdfExportPeriod===undefined)delete report.dataset.pdfExportPeriod;else report.dataset.pdfExportPeriod=originalPdfExportPeriod;
                 if(originalParent)originalParent.insertBefore(report,originalNextSibling);
                 exportHost.remove();
                 if(wasHidden)report.classList.add('hidden');
