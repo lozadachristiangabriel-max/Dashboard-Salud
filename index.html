@@ -1584,21 +1584,17 @@
             host.className='rounded-xl border px-4 py-3 mb-5 text-sm '+(failed.length?'border-rose-300 bg-rose-50 text-rose-900':'border-amber-300 bg-amber-50 text-amber-900');
             const pieces=[];
             if(saved.length)pieces.push('Datos guardados usados por falta de conexión: '+saved.map(item=>item.name+(item.savedAt?' (última actualización '+new Date(item.savedAt).toLocaleString('es-AR')+')':'')).join(' · ')+'.');
-            if(failed.length)pieces.push('Fuentes sin datos disponibles: '+failed.map(item=>item.name).join(', ')+'. Comprobá la conexión y recargá el tablero.');
+            if(failed.length)pieces.push('No cargaron: '+failed.map(item=>item.name+(item.motivo?' ('+item.motivo+')':'')).join(' · ')+'. Recargá la página en unos minutos.');
             host.textContent=pieces.join(' ');host.classList.remove('hidden');
         }
         const fetchWithTimeout = (url, timeout = 30000) => {
             if (!url) return Promise.reject(new Error('No URL'));
             const endpoint=new URL(url,location.href);endpoint.searchParams.delete('t');const canonicalUrl=endpoint.href,cacheEligible=endpoint.hostname==='acceso.invalid',cacheKey='fv-dashboard-cache-v3:'+canonicalUrl;
-            const sheet=endpoint.searchParams.get('hoja'),sourceName=sheet?sheet.replace(/%20/gi,' ').replace(/\+/g,' '):url.startsWith(URL_AUSENTISMO)?'Ausentismo':url.startsWith(URL_HSI)?'HSI · General':url.startsWith(URL_ORDENES_TRABAJO)?'Órdenes de trabajo':'Fuente municipal';
+            const sheet=endpoint.searchParams.get('hoja'),sourceName=canonicalUrl.includes('/ordenes')?'Órdenes de trabajo HSI':canonicalUrl.includes('/sistemas')?'Órdenes de trabajo Sistemas':sheet?sheet.replace(/%20/gi,' ').replace(/\+/g,' '):url.startsWith(URL_AUSENTISMO)?'Ausentismo':url.startsWith(URL_HSI)?'HSI · General':url.startsWith(URL_ORDENES_TRABAJO)?'Órdenes de trabajo':'Fuente municipal';
             let cached=null;if(cacheEligible){try{cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');}catch(_){cached=null;}}
-            timeout=Math.max(timeout,60000);const controller = new AbortController();
-            const id = setTimeout(() => controller.abort(new DOMException(`Tiempo de espera agotado (${Math.round(timeout/1000)} s)`, 'TimeoutError')), timeout);
-            return accesoEnviar({accion:'datos',token:accesoToken(),fuente:endpoint.pathname.slice(1),hoja:endpoint.searchParams.get('hoja')||''},controller.signal)
-                .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}${response.statusText ? ' ' + response.statusText : ''}`); return response.json(); })
+            return accesoDatos(endpoint.pathname.slice(1),endpoint.searchParams.get('hoja')||'',Math.max(timeout,60000))
                 .then(payload=>{if(payload&&payload.sesion===false){accesoMostrar('Tu sesión venció. Volvé a ingresar.');throw new Error('Sesión vencida');}if(payload&&typeof payload==='object'&&payload.error)throw new Error(String(payload.error));if(cacheEligible){const savedAt=Date.now();try{sessionStorage.setItem(cacheKey,JSON.stringify({savedAt,payload}));}catch(_){ }dashboardSourceStates.set(canonicalUrl,{name:sourceName,mode:'live',savedAt});renderDashboardDataStatus();}return payload;})
-                .catch(error=>{if(cacheEligible&&cached&&Object.prototype.hasOwnProperty.call(cached,'payload')){dashboardSourceStates.set(canonicalUrl,{name:sourceName,mode:'saved',savedAt:cached.savedAt||null});renderDashboardDataStatus();return cached.payload;}if(cacheEligible){dashboardSourceStates.set(canonicalUrl,{name:sourceName,mode:'error'});renderDashboardDataStatus();}throw error;})
-                .finally(() => clearTimeout(id));
+                .catch(error=>{if(cacheEligible&&cached&&Object.prototype.hasOwnProperty.call(cached,'payload')){dashboardSourceStates.set(canonicalUrl,{name:sourceName,mode:'saved',savedAt:cached.savedAt||null});renderDashboardDataStatus();return cached.payload;}if(cacheEligible){dashboardSourceStates.set(canonicalUrl,{name:sourceName,mode:'error',motivo:accesoMotivo(error)});renderDashboardDataStatus();}throw error;});
         };
 
         async function connectSystemsSheet(){
@@ -2914,6 +2910,21 @@
         // --- Acceso con usuario y contraseña. La verificación la hace Acceso.gs, no esta página.
         function accesoToken(){try{return sessionStorage.getItem('fv-sesion')||'';}catch(_){return '';}}
         function accesoEnviar(datos,signal){return fetch(URL_ACCESO,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos),cache:'no-store',signal});}
+        // Google limita los pedidos simultáneos: hasta 4 a la vez y uno solo por script de origen.
+        const ACCESO_MISMO_SCRIPT={conectividad:'hsi',ordenes:'hsi'},accesoCola=[],accesoEnCurso=new Set();
+        function accesoTurno(grupo){return new Promise(listo=>{accesoCola.push({grupo,listo});accesoAvanzar();});}
+        function accesoAvanzar(){while(accesoEnCurso.size<4){const n=accesoCola.findIndex(item=>!accesoEnCurso.has(item.grupo));if(n<0)return;const [item]=accesoCola.splice(n,1);accesoEnCurso.add(item.grupo);item.listo();}}
+        function accesoMotivo(error){const text=String(error?.message||'');return /Tiempo de espera/.test(text)?'tardó demasiado':/JSON|Unexpected token|HTTP/.test(text)?'Google no respondió':/Failed to fetch|NetworkError|Load failed/.test(text)?'sin conexión':text.slice(0,90);}
+        async function accesoDatos(fuente,hoja,timeout){
+            const grupo=ACCESO_MISMO_SCRIPT[fuente]||fuente;
+            for(let intento=1;;intento++){
+                await accesoTurno(grupo);const controller=new AbortController(),id=setTimeout(()=>controller.abort(new DOMException('Tiempo de espera agotado','TimeoutError')),timeout);let fallo;
+                try{const response=await accesoEnviar({accion:'datos',token:accesoToken(),fuente,hoja},controller.signal);if(!response.ok)throw new Error('HTTP '+response.status);const payload=await response.json();if(payload&&!Array.isArray(payload)&&payload.error)throw new Error(String(payload.error));return payload;}
+                catch(error){fallo=error;}finally{clearTimeout(id);accesoEnCurso.delete(grupo);accesoAvanzar();}
+                if(intento>=3||fallo?.name==='TimeoutError')throw fallo;
+                await new Promise(sigue=>setTimeout(sigue,intento*2000));
+            }
+        }
         function accesoMensaje(texto,tipo){const host=document.getElementById('acceso-mensaje');host.textContent=texto||'';host.className=texto?'acceso-'+(tipo||'error'):'';}
         function accesoMostrar(texto){try{Object.keys(sessionStorage).filter(key=>key.startsWith('fv-')).forEach(key=>sessionStorage.removeItem(key));}catch(_){}document.getElementById('acceso').hidden=false;document.body.classList.add('acceso-abierto');accesoMensaje(texto);}
         function accesoModo(registro){document.getElementById('form-ingreso').hidden=registro;document.getElementById('form-registro').hidden=!registro;accesoMensaje('');document.getElementById(registro?'reg-nombre':'ing-usuario').focus();}
